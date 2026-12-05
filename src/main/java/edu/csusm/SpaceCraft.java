@@ -1,4 +1,8 @@
 package edu.csusm;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+
 public class SpaceCraft {
     //Initialize values
     final int GRAVITY = 9;
@@ -45,11 +49,14 @@ public class SpaceCraft {
         }
     }
     
-    public void displayValues(){
-    	System.out.println("Altitude: " + altitude);
+   public void displayValues() {
+        System.out.println("Altitude: " + altitude);
         System.out.println("Fuel remaining: " + fuel);
         System.out.println("Current Velocity: " + velocity);
         System.out.println("Time elapsed: " + time);
+
+        System.out.println("\n--- Spacecraft Telemetry ---");
+        System.out.println(getTelemetryJson());
     }
 
 	public int getAltitude() {
@@ -76,4 +83,19 @@ public class SpaceCraft {
 		this.velocity = velocity;
 	}
     
+    private static final Gson gson =
+        new GsonBuilder().setPrettyPrinting().create();
+
+    public String getTelemetryJson() {
+    JsonObject telemetry = new JsonObject();
+
+    telemetry.addProperty("altitude", altitude);
+    telemetry.addProperty("fuelRemaining", fuel);
+    telemetry.addProperty("velocity", velocity);
+    telemetry.addProperty("timeElapsed", time);
+    telemetry.addProperty("burnRate", burnRate);
+
+    return gson.toJson(telemetry);
+}
+
 }
