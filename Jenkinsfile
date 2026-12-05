@@ -100,21 +100,82 @@ pipeline {
         }
     }
 
-    post {
-        success {
-            echo 'CI/CD pipeline completed successfully!'
-        }
 
-        failure {
-            echo 'CI/CD pipeline failed.'
-        }
+     post {
+         success {
+             echo 'CI/CD pipeline completed successfully!'
 
-        always {
-            sh '''
-                docker image rm \
-                    "$IMAGE_NAME:$BUILD_NUMBER" \
-                    "$IMAGE_NAME:latest" || true
-            '''
-        }
-    }
+             emailext(
+                 to: '$DEFAULT_RECIPIENTS',
+                 subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: """
+                     <h2 style="color: green;">Build Successful</h2>
+
+                     <p>The Lunar Lander CI/CD pipeline
+                     completed successfully.</p>
+
+                     <ul>
+                         <li>Project: ${env.JOB_NAME}</li>
+                         <li>Build: #${env.BUILD_NUMBER}</li>
+                         <li>Status: SUCCESS</li>
+                         <li>Branch: main</li>
+                         <li>Docker Image:
+                         alexzamora69/jenkins-ci-cd:${env.BUILD_NUMBER}</li>
+                     </ul>
+
+                     <p>All compilation, testing, packaging,
+                     Docker build, and publication stages
+                     completed successfully.</p>
+
+                     <p>
+                         <a href="${env.BUILD_URL}">
+                             View Jenkins Build
+                         </a>
+                     </p>
+                 """,
+                 mimeType: 'text/html'
+             )
+         }
+
+         failure {
+             echo 'CI/CD pipeline failed.'
+
+             emailext(
+                 to: '$DEFAULT_RECIPIENTS',
+                 subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: """
+                     <h2 style="color: red;">Build Failed</h2>
+
+                     <p>The Lunar Lander CI/CD pipeline
+                     encountered an error.</p>
+
+                     <ul>
+                         <li>Project: ${env.JOB_NAME}</li>
+                         <li>Build: #${env.BUILD_NUMBER}</li>
+                         <li>Status: FAILURE</li>
+                         <li>Branch: main</li>
+                     </ul>
+
+                     <p>Please review the Jenkins console
+                     output to identify the failing stage.</p>
+
+                     <p>
+                         <a href="${env.BUILD_URL}console">
+                             View Console Output
+                         </a>
+                     </p>
+                 """,
+                 mimeType: 'text/html'
+             )
+         }
+
+         always {
+             sh '''
+                 docker image rm \
+                     "$IMAGE_NAME:$BUILD_NUMBER" \
+                     "$IMAGE_NAME:latest" || true
+             '''
+         }
+     }
+
 }
