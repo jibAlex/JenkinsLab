@@ -5,7 +5,7 @@ import com.google.gson.JsonParser;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
-//public class TelemetryTest {
+public class TelemetryTest {
 
     @Test
     public void testInitialTelemetry() {
